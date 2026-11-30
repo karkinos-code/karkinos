@@ -15,3 +15,5 @@
 </div>
 
 Karkinos (Καρκινος) is the ...
+
+![Karkinos architecture](docs/karkinos.svg)

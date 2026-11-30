@@ -1,0 +1,82 @@
+@startuml
+title Karkinos
+
+struct SimulationBuilder {
+  --
+  + from_cfg(cfg) : Result
+  + build() : Result<Simulation>
+}
+
+struct Simulation {
+  - clock: Clock
+  - medium : Box<dyn Medium> 
+  - steppers : Vec<Stepper>
+  - diagnostics : Vec<Box<dyn Diagnostic>>
+  --
+  + step() 
+  + run()
+  + finalize()
+  + run_until()
+  + time()
+  + species(name) : Species 
+  - update_medium()
+  - advance_steppers()
+  - run_due_diags()
+}
+
+struct TrajRecorder {
+}
+
+struct EmittanceDiag {
+}
+
+struct Diagnostic {
+  + due(clock): bool
+  + record(view)
+  + finalize
+}
+
+struct Clock_sim {
+  - t
+  - dt
+  - step
+  - end
+  --
+  + advance()
+  + finished():bool
+}
+
+struct Integrator{
+  + required():form
+  + step(state, sys, ctx, dt)
+}
+
+struct Species{
+  - name
+  - charge
+  - mass
+  - particle: ParticleSet
+  - sys
+}
+
+struct ParticleSet{
+  - x
+  - y
+  - z
+  - px
+  - py 
+  - pz 
+  - weight
+}
+
+SimulationBuilder ..> Simulation : builds + validates
+TrajRecorder ..> Diagnostic 
+EmittanceDiag ..> Diagnostic
+Diagnostic ..* Simulation
+ParticleSet ..> Species
+Species ..* Stepper
+Stepper ..* Simulation
+Clock_sim ..* Simulation
+Integrator ..* Stepper
+
+@enduml
