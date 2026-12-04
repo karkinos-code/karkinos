@@ -64,9 +64,9 @@ impl Integrator for RK4 {
 
 // Update for some field: out = out + a * k
 fn add_scaled(out: &mut ParticleSet, a: 64, k: &ParticleSet) {
-    let ParticleDataMut { x,y,z,ux,uy,uz,weights } = out.data_mut();
+    let ParticleDataMut { x,y,z,ux,uy,uz } = out.data_mut();
     let pairs: [(&mut [f64], &[f64]); 7] = [
-        (x, k.x()), (y,k.y()), (z,k.z()), (ux,k.ux()), (uy,k.uy()), (uz,k.uz()), (weights,k.weights()),
+        (x, k.x()), (y,k.y()), (z,k.z()), (ux,k.ux()), (uy,k.uy()), (uz,k.uz()),
     ];
 
     for (out_field,k_field) in pairs {
