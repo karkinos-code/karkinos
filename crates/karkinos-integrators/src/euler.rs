@@ -21,20 +21,11 @@ impl Integrator in Euler {
         dt: f64,
     ) {
         let n = particles.len();
-        let mut state_star = particles.clone();
         let mut rhs = Particleset::zeros(n);
-        let mut dq = ParticleSet::zeros(n);
 
         // Euler implementation
-        // Compute rhs
-        let ctx_star = StepContext {t: ctx.t + dt, ..ctx };
-        system.rhs(ctx_star,&state_star,&mut rhs);
-
-        // Update term for quantity: dq = dq + (rhs * dt)
-        add_scaled(&mut dq, dt, &rhs);
-
-        // Update step for quantity: state = state + dq
-        add_scaled(particles,1.0,&dq);
+        system.rhs(ctx,&particles,&mut rhs);
+        add_scaled(particles,dt,&rhs);
     }
 
     fn name(&self) -> &str {
@@ -44,15 +35,14 @@ impl Integrator in Euler {
 
 //Update for some field: out = out + a * k
 fn add_scaled(out: &mut ParticleSet, a: 64, k: &ParticleSet) {
-    let ParticleDataMut { x,y,z,ux,uy,uz,weights } = out.data_mut();
-    let pairs: [(&mut [f64], &[f64]); 7] = [
-        (x,k.x()), (y,k.y()), (z,k.z()), (ux,k.ux()), (uy,k.uy()), (uz,k.uz()), (weights,k.weights()),
-    ];
-
-    for (out_field,k_field) in pairs {
-        for i in 0..out_field.len() {
-            out_field[i] += a * k_field[i];
-        }
+    let data = out.data_mut();
+    for i in 0..k.len() {
+        d.x[i] += a * k.x()[i];
+        d.y[i] += a * k.y()[i];
+        d.z[i] += a * k.z()[i];
+        d.ux[i] += a * k.ux()[i];
+        d.uy[i] += a * k.uy()[i];
+        d.uz[i] += a * k.uz()[i];
     }
 }
 
