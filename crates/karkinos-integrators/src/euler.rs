@@ -1,48 +1,49 @@
-// Forward Euler time integration: y^{n+1} = y^n + (dt * F)
+//! Forward Euler time integration: y^{n+1} = y^n + (dt * F)
 
-use crate::integrator::Integrator;
+use karkinos_core::integrator::Integrator;
+use karkinos_core::system::{ Form, DynamicalSystem };
+use karkinos_core::ensemble::ParticleSet;
+use karkinos_core::context::StepContext;
 
-#[derive(Debug,Default)]
-pub struct Euler {
-    // Temporary state
-    // pub state_star: f64,
-}
+/// Integrator implemention of Forward Euler.
+#[derive(Debug, Default)]
+#[allow(missing_docs)]
+pub struct Euler {}
 
-impl Integrator in Euler {
+impl Integrator for Euler {
     fn requires(&self) -> Form {
         Form::Plain
     }
 
-    fn step (
+    fn step(
         &mut self,
-        particles: &mu ParticleSet,
-        system &mut dyn DynamicalSystem,
+        particles: &mut ParticleSet,
+        system: &mut dyn DynamicalSystem,
         ctx: StepContext<'_>,
         dt: f64,
     ) {
         let n = particles.len();
-        let mut rhs = Particleset::zeros(n);
+        let mut rhs = ParticleSet::zeros(n);
 
         // Euler implementation
-        system.rhs(ctx,&particles,&mut rhs);
-        add_scaled(particles,dt,&rhs);
+        system.rhs(ctx, particles, &mut rhs);
+        add_scaled(particles, dt, &rhs);
     }
 
-    fn name(&self) -> &str {
+    fn name(&self) -> &'static str {
         "Euler"
     }
 }
 
 //Update for some field: out = out + a * k
-fn add_scaled(out: &mut ParticleSet, a: 64, k: &ParticleSet) {
+fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
     let data = out.data_mut();
     for i in 0..k.len() {
-        d.x[i] += a * k.x()[i];
-        d.y[i] += a * k.y()[i];
-        d.z[i] += a * k.z()[i];
-        d.ux[i] += a * k.ux()[i];
-        d.uy[i] += a * k.uy()[i];
-        d.uz[i] += a * k.uz()[i];
+        data.x[i] += a * k.x()[i];
+        data.y[i] += a * k.y()[i];
+        data.z[i] += a * k.z()[i];
+        data.ux[i] += a * k.ux()[i];
+        data.uy[i] += a * k.uy()[i];
+        data.uz[i] += a * k.uz()[i];
     }
 }
-
