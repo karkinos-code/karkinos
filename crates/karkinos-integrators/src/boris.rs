@@ -29,7 +29,7 @@ impl Integrator for Boris{
     ){
         let q_over_m = system.as_lorentz().charge_to_mass();
 
-        // Drift half a step (step 1)
+        /// Drift half a step (step 1)
         {
             let mut data = particles.data_mut();
             for i in 0..data.x.len(){
