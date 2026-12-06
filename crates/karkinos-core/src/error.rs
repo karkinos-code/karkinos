@@ -7,7 +7,7 @@ use thiserror::Error;
 #[derive(Error, Debug)]
 #[non_exhaustive]
 pub enum CoreError {
-    /// Returned when an arrays that should have equal lengths don't
+    /// Returned when arrays that should have equal lengths don't
     #[error("array `{name}` has length {found}, expected {expected}")]
     LengthMismatch {
         /// Which array was the wrong length/has the mismatch
@@ -37,4 +37,8 @@ pub enum CoreError {
         /// The value at the index
         value: f64,
     },
+
+    /// Returned when reading or writing a file fails.
+    #[error("I/O error: {0}")]
+    Io(#[from] std::io::Error),
 }
