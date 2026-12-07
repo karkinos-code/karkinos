@@ -110,7 +110,7 @@ mod tests {
     struct Oscillator;
     impl DynamicalSystem for Oscillator {
         /// Set up harmonic oscillator problem: dx/dt = ux, dux/dt = -x, all else = 0.
-        #[expect(clippy::needless_range_loop)]
+        #[allow(clippy::needless_range_loop)]
         fn rhs(&mut self, _ctx: StepContext<'_>, state: &ParticleSet, out: &mut ParticleSet) {
             let x = state.x();
             let ux = state.ux();
