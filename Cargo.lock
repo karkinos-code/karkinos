@@ -131,6 +131,7 @@ name = "karkinos-sim"
 version = "0.1.0"
 dependencies = [
  "karkinos-core",
+ "thiserror",
 ]
 
 [[package]]

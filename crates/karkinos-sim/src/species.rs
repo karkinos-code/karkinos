@@ -11,14 +11,20 @@ pub struct Species {
     pub charge: f64,
     /// particles in the species
     pub particles: ParticleSet,
-    /// Dynamical system 
+    /// Dynamical system
     pub system: Box<dyn DynamicalSystem>,
 }
 
 impl Species {
+    /// Create a species from its name, charge, particles, and dynamical system
     #[must_use]
-    pub fn new(name: impl Into<String>, charge: f64, particles: ParticleSet, system: Box<dyn DynamicalSystem>,) -> Self {
-        Self{
+    pub fn new(
+        name: impl Into<String>,
+        charge: f64,
+        particles: ParticleSet,
+        system: Box<dyn DynamicalSystem>,
+    ) -> Self {
+        Self {
             name: name.into(),
             charge,
             particles,
@@ -36,12 +42,12 @@ pub struct Stepper {
     pub integrator: Box<dyn Integrator>,
 }
 
-impl Stepper{
+impl Stepper {
     /// Stepper made from a species and an integrator
     #[must_use]
-    pub fn new(species: Species, integrator: Box<dyn Integrator>) -> Self{
+    pub fn new(species: Species, integrator: Box<dyn Integrator>) -> Self {
         Self {
-            species, 
+            species,
             integrator,
         }
     }

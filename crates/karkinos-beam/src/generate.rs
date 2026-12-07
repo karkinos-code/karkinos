@@ -1,4 +1,4 @@
-// Beam generation: [`GaussianBeam`] holds the parameters of a Gaussian beam and samples it into a [`ParticleSet`].
+// Beam generation: `GaussianBeam` holds the parameters of a Gaussian beam and samples it into a `ParticleSet`.
 
 use rand::SeedableRng;
 use rand::rngs::StdRng;
@@ -40,12 +40,10 @@ pub struct GaussianBeam {
 }
 
 impl GaussianBeam {
-    /// Samples the beam into a validated [`ParticleSet`].
+    /// Samples the beam into a validated `ParticleSet`.
     ///
     /// Each coordinate of each particle is drawn independently from a normal
-    /// distribution: `x ~ N(x0, σ_x²)`, `y ~ N(y0, σ_y²)`, `z ~ N(z0, σ_z²)`,
-    /// `ux ~ N(0, σ_ux²)`, `uy ~ N(0, σ_uy²)` and `uz ~ N(uz0, σ_uz²)`. Every
-    /// particle gets the same `weight`.
+    /// distribution. Every particle gets the same `weight`.
     ///
     /// Particles are drawn one at a time, so with the same seed a larger beam
     /// starts with exactly the particles of a smaller one. A zero σ is allowed
@@ -53,9 +51,9 @@ impl GaussianBeam {
     ///
     /// # Errors
     ///
-    /// Passes on the errors of [`ParticleSet::new`] for a non-empty beam:
-    /// [`CoreError::NonFinite`] if a centroid, `uz0` or `weight` is NaN or
-    /// infinite, and [`CoreError::NegativeWeight`] if `weight` is negative.
+    /// Passes on the errors of `ParticleSet::new` for a non-empty beam:
+    /// `CoreError::NonFinite` if a centroid, `uz0` or `weight` is NaN or
+    /// infinite, and `CoreError::NegativeWeight` if `weight` is negative.
     ///
     /// # Panics
     ///
@@ -94,7 +92,7 @@ impl GaussianBeam {
     }
 }
 
-/// The normal distribution `N(mean, sigma²)` for the parameter `name`.
+/// The normal distribution `N(mean, sigma)` for the parameter `name`.
 ///
 /// `rand_distr` rejects a non-finite `sigma` but accepts a negative one (it
 /// samples the mirror image), so the sign is checked here: a negative rms

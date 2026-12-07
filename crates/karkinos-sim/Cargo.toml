@@ -16,4 +16,5 @@ documentation = { workspace = true }
 workspace = true
 
 [dependencies]
+thiserror = { workspace = true }
 karkinos-core = { workspace = true }

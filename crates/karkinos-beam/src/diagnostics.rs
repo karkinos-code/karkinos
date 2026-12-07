@@ -1,12 +1,11 @@
-// Beam diagnostics: plain functions that reduce a [`ParticleSet`] to scalar beam quantities.
+// Beam diagnostics: plain functions that reduce a `ParticleSet` to scalar beam quantities.
 
 use karkinos_core::ensemble::ParticleSet;
 
 //################################### Weighted_mean ###################################//
 /// Checks that values have one entry per particle
 /// Returns None if the total weight in zero
-/// Weighted mean calculated as : <q> = Σᵢ wᵢ qᵢ / Σᵢ wᵢ
-/// values is fo rthe quantity for which the weighted_sum is calculated like position, speed, etc.
+/// values is fo rthe quantity for which the `weighted_sum` is calculated like position, speed, etc.
 ///
 /// # Panics
 /// Something here eventually
@@ -28,7 +27,7 @@ fn total_weight(weights: &[f64]) -> Option<f64> {
     (total != 0.0).then_some(total)
 }
 
-///  `Σᵢ wᵢ vᵢ` over paired values and weights.
+/// ... over paired values and weights.
 fn weighted_sum(values: impl Iterator<Item = f64>, weights: &[f64]) -> f64 {
     values.zip(weights).map(|(v, w)| w * v).sum()
 }
@@ -38,9 +37,9 @@ fn weighted_sum(values: impl Iterator<Item = f64>, weights: &[f64]) -> f64 {
 #[must_use]
 pub fn normalized_emittance(q: &[f64], u: &[f64], weights: &[f64]) -> Option<f64> {
     let total = total_weight(weights)?;
-    // let q be the dimension aong which the emittance is being calculated, e.g.: x, y
-    // let u be the particle divergence angle along that direction: e.g.: dx/dz
-    // the emittance is sqrt(<q^2><u^2> - <qu>^2)
+    // let q be the dimension aong which the emittance is being calculated, e.g.:...
+    // let u be the particle divergence angle along that direction: e.g.: ...
+    // the emittance is ...
     let q_mean = weighted_sum(q.iter().copied(), weights) / total;
     let u_mean = weighted_sum(u.iter().copied(), weights) / total;
 
