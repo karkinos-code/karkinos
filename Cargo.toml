@@ -29,6 +29,8 @@ karkinos-sim         = { path = "crates/karkinos-sim",         version = "0.1.0"
 rayon = "1"
 toml  = "0.9"
 thiserror = "2.0"
+rand = "0.10.4"
+rand_distr = "0.6.0"
 serde = { version = "1.0", features = ["derive"] }
 
 [workspace.lints.rust]
