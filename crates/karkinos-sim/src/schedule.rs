@@ -1,10 +1,10 @@
 //! Diagnostic scheduling: [`Scheduled`] pairs a `karkinos-core`
 //! [`Diagnostic`] with how often it runs.
- 
+
 use std::num::NonZeroUsize;
- 
+
 use karkinos_core::diagnostic::Diagnostic;
- 
+
 /// A diagnostic together with how often it runs: every `every` steps, and
 /// always at step 0 and at the final step of the run.
 #[derive(Debug)]
@@ -14,7 +14,7 @@ pub struct Scheduled {
     /// Run the diagnostic at every step that is a multiple of this.
     pub every: NonZeroUsize,
 }
- 
+
 impl Scheduled {
     /// Pairs `diagnostic` with a period of `every` steps.
     ///
@@ -26,7 +26,7 @@ impl Scheduled {
         let every = NonZeroUsize::new(every).expect("Scheduled::new: `every` must be at least 1");
         Self { diagnostic, every }
     }
- 
+
     /// Whether the diagnostic is due at `step` of a run over steps
     /// `0..=final_step`.
     ///

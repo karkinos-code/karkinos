@@ -1,31 +1,34 @@
-//! Simulation struct so that user may call ``run'' and this would run the simulation.
+//! Simulation struct so that user may call `run` and this would run the simulation.
 
 use crate::error::SimError;
 use crate::schedule::Scheduled;
 use crate::species::{Species, Stepper};
 use karkinos_core::context::StepContext;
 use karkinos_core::diagnostic::{SpeciesView, StepView};
-use karkinos_core::integrator::Integrator;
 use karkinos_core::medium::{Medium, Source};
 
-/// Defines `Simulation' object. This is a public object.
+/// Defines `Simulation` object. This is a public object.
 #[derive(Debug)]
-#[allow(missing_docs)]
 pub struct Simulation {
-    //pub t_init: f64,                            // Initial/start time of simulation
-    pub time: f64,               // Current time of simulation
-    pub dt: f64,                 // Time step size
-    pub step_count: usize,       // Time step count
-    pub nt: usize,               // Number of time steps
-    pub medium: Box<dyn Medium>, // Write medium so it can be chosen at runtime
-    // (e.g. input file, command line flag)
-    pub steppers: Vec<Stepper>,
-    pub diagnostics: Vec<Scheduled>,
+    /// Current time of the simulation
+    time: f64,
+    /// Time step size
+    dt: f64,
+    /// Time step count
+    step_count: usize,
+    /// Number of time steps
+    nt: usize,
+    /// Medium chosen at runtime
+    medium: Box<dyn Medium>,
+    /// Stepper that contains the dynamical system and its integrator
+    steppers: Vec<Stepper>,
+    /// Diagnostics to use for the run
+    diagnostics: Vec<Scheduled>,
 }
 
 impl Simulation {
-    pub fn new(
-        time: f64,
+    /// Some docs here
+    pub(crate) fn new(
         dt: f64,
         nt: usize,
         medium: Box<dyn Medium>,
@@ -33,7 +36,7 @@ impl Simulation {
         diagnostics: Vec<Scheduled>,
     ) -> Self {
         Self {
-            time,
+            time: 0.0,
             dt,
             step_count: 0,
             nt,
@@ -43,10 +46,14 @@ impl Simulation {
         }
     }
 
+    /// Some documentation here
+    ///
+    /// # Errors
+    /// something here
     pub fn step(&mut self) -> Result<(), SimError> {
         // Build one Source per species
         let mut sources = Vec::new();
-        for stepper in self.steppers.iter() {
+        for stepper in &self.steppers {
             sources.push(Source {
                 particles: &stepper.species.particles,
                 charge: stepper.species.charge,
@@ -54,8 +61,6 @@ impl Simulation {
         }
 
         // Update medium
-        //self.medium.update(t,&sources)?;          // Inclusion of error propagation operator, ?,
-        // to unwrap value or pass up error
         self.medium.update(self.time, &sources);
 
         // Build StepContext
@@ -63,19 +68,14 @@ impl Simulation {
             t: self.time,
             medium: &*self.medium,
         };
-        for stepper in self.steppers.iter_mut() {
-            // Borrowing steppers/species
-            stepper.advance(&ctx)?; // Shared borrow of medium via ctx
-        }
 
         // For each stepper, call the integrator step
-        for stepper in self.steppers.iter_mut() {
+        for stepper in &mut self.steppers {
             // Borrowing steppers/species
-            //integrator.step(&medium, species.particles, &mut *species.system, ctx, dt);
             stepper.integrator.step(
                 &mut stepper.species.particles,
-                &*stepper.species.system,
-                &ctx,
+                &mut *stepper.species.system,
+                ctx,
                 self.dt,
             );
         }
@@ -90,7 +90,8 @@ impl Simulation {
         self.record_diagnostics()?;
         Ok(())
     }
-
+    
+    /// Some docs here
     fn record_diagnostics(&mut self) -> Result<(), SimError> {
         // Check if there are any diagnostics scheduled
         if !self
@@ -103,21 +104,21 @@ impl Simulation {
 
         // Build SpeciesViews and StepView
         let mut species_views = Vec::new();
-        for stepper in self.steppers.iter() {
+        for stepper in &self.steppers {
             species_views.push(SpeciesView {
-                name: stepper.species.name.clone(),
+                name: &stepper.species.name,
                 particles: &stepper.species.particles,
             });
         }
         let step_view = StepView {
             t: self.time,
-            step: stepper,
-            species: &stepper.species,
+            step: self.step_count,
+            species: &species_views,
             medium: &*self.medium,
         };
 
         // Loop over entries to record diagnostics that are scheduled
-        for s in self.diagnostics.iter_mut() {
+        for s in &mut self.diagnostics {
             if s.is_due(self.step_count, self.nt) {
                 s.diagnostic.record(&step_view)?;
             }
@@ -125,6 +126,10 @@ impl Simulation {
         Ok(())
     }
 
+    /// Some docs here
+    ///
+    /// # Errors
+    /// Some docs here
     pub fn run(&mut self) -> Result<(), SimError> {
         // Run record diagnostics function to record step_count == 0
         self.record_diagnostics()?;
@@ -136,15 +141,20 @@ impl Simulation {
         Ok(())
     }
 
-    /// Accessors for time, step_count, species
+    /// Accessor for time
+    #[must_use]
     pub fn time(&self) -> f64 {
         self.time
     }
 
-    pub fn stpe_count(&self) -> usize {
+    /// Accessor for the step count
+    #[must_use]
+    pub fn step_count(&self) -> usize {
         self.step_count
     }
 
+    /// Accessor for the species name
+    #[must_use]
     pub fn species(&self, name: &str) -> Option<&Species> {
         self.steppers
             .iter()
