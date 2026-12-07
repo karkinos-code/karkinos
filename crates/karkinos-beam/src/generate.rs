@@ -4,8 +4,7 @@ use rand::rngs::StdRng;
 use rand::SeedableRng;
 use rand_distr::{Distribution, Normal};
 
-use crate::ensemble::{ParticleData, ParticleSet};
-use crate::error:CodeError;
+use karkinos_core::ensemble::{ParticleData, ParticleSet};
 
 // Define Gaussian Beam as a struct and derive the capabilities: Debud, Clone, Copy, and PartialEq
 #[derive(Debug, Clone, Copy, PartialEq)]
