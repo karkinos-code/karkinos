@@ -1,12 +1,12 @@
 //! Simulation struct so that user may call ``run'' and this would run the simulation.
 
+use crate::error::SimError;
+use crate::schedule::Scheduled;
+use crate::species::{Species, Stepper};
 use karkinos_core::context::StepContext;
 use karkinos_core::diagnostic::{SpeciesView, StepView};
 use karkinos_core::integrator::Integrator;
 use karkinos_core::medium::{Medium, Source};
-use crate::schedule::Scheduled;
-use crate::species::{Species, Stepper};
-use crate::error::Error;
 
 /// Defines `Simulation' object. This is a public object.
 #[derive(Debug)]
@@ -125,7 +125,7 @@ impl Simulation {
         Ok(())
     }
 
-    pub fn run(&mut self) -> Result<(), SimErr> {
+    pub fn run(&mut self) -> Result<(), SimError> {
         // Run record diagnostics function to record step_count == 0
         self.record_diagnostics()?;
 
@@ -135,7 +135,7 @@ impl Simulation {
         }
         Ok(())
     }
-    
+
     /// Accessors for time, step_count, species
     pub fn time(&self) -> f64 {
         self.time
@@ -145,7 +145,10 @@ impl Simulation {
         self.step_count
     }
 
-    pub fn species(&self, name: &str) -> Option<&Spcies> {
-        self.steppers.iter().map(|stepper| &stepper.species).find(|sp| sp.name == name)
+    pub fn species(&self, name: &str) -> Option<&Species> {
+        self.steppers
+            .iter()
+            .map(|stepper| &stepper.species)
+            .find(|sp| sp.name == name)
     }
 }
