@@ -63,9 +63,9 @@ struct ParticleSet{
   - x
   - y
   - z
-  - px
-  - py 
-  - pz 
+  - ux
+  - uy 
+  - uz 
   - weight
 }
 
