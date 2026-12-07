@@ -29,13 +29,16 @@ impl ParticleCsv {
         // Create a new directory if one doesn't exist
         fs::create_dir_all(&dir)?;
         // Return
-        Ok(Self { dir, files: HashMap::new() })
+        Ok(Self {
+            dir,
+            files: HashMap::new(),
+        })
     }
 }
 
 impl Diagnostic for ParticleCsv {
     fn record(&mut self, view: &StepView<'_>) -> Result<(), CoreError> {
-        // For each species, 
+        // For each species,
         for species in view.species {
             let w = match self.files.entry(species.name.to_string()) {
                 Entry::Occupied(e) => e.into_mut(),
@@ -59,15 +62,20 @@ impl Diagnostic for ParticleCsv {
 
             // Loop over particles and write values
             for i in 0..p.len() {
-                writeln!(w, "{},{},{},{},{},{},{},{},{},{}", view.step, view.t, 
-                        ids[i], x[i], y[i], z[i], ux[i], uy[i], uz[i], weights[i])?;
+                writeln!(
+                    w,
+                    "{},{},{},{},{},{},{},{},{},{}",
+                    view.step, view.t, ids[i], x[i], y[i], z[i], ux[i], uy[i], uz[i], weights[i]
+                )?;
             }
         }
         Ok(())
     }
 
     fn finalize(&mut self) -> Result<(), CoreError> {
-        for w in self.files.values_mut() { w.flush()?; }
+        for w in self.files.values_mut() {
+            w.flush()?;
+        }
         Ok(())
     }
 }

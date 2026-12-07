@@ -1,12 +1,14 @@
 // Beam generation: [`GaussianBeam`] holds the parameters of a Gaussian beam and samples it into a [`ParticleSet`].
 
-use rand::rngs::StdRng;
 use rand::SeedableRng;
+use rand::rngs::StdRng;
 use rand_distr::{Distribution, Normal};
 
 use karkinos_core::ensemble::{ParticleData, ParticleSet};
+use karkinos_core::error::CoreError;
 
-// Define Gaussian Beam as a struct and derive the capabilities: Debud, Clone, Copy, and PartialEq
+/// Define Gaussian Beam as a struct and derive the capabilities: Debud, Clone, Copy, and
+/// `PartialEq`
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GaussianBeam {
     /// Number of macroparticles.
@@ -103,4 +105,3 @@ fn normal(name: &str, mean: f64, sigma: f64) -> Normal<f64> {
         _ => panic!("GaussianBeam::{name} must be finite and non-negative, got {sigma}"),
     }
 }
-
