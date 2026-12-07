@@ -24,16 +24,33 @@ struct Simulation {
   - run_due_diags()
 }
 
-struct TrajRecorder {
+struct FieldBuffer{
+  - ex: Vec<f64>
+  - ey: Vec<f64>
+  - ez: Vec<f64>
+  - bx: Vec<f64>
+  - by: Vec<f64>
+  - bz: Vec<f64>
 }
 
-struct EmittanceDiag {
+struct "Source<'a>"{
+  - particles: &'a ParticleSet
+  - charge: f64
+}
+
+class Medium <<trait>>{
+  + fields(&self, t: f64, x: &[f64], y: &[f64], z: &[f64], out: &mut FieldBuffer)
+  + update(&mut self, _t: f64, _sources: &[Source<'_>])
+}
+
+struct "StepContext<'a>"{
+  - t: f64
+  - medium: &'a dyn Medium
 }
 
 struct Diagnostic {
-  + due(clock): bool
-  + record(view)
-  + finalize
+  + record(&mut self, view: &StepView<'_>) -> Result<(), CoreError>
+  + finalize(&mut self) -> Result<(), CoreError>
 }
 
 struct Clock_sim {
@@ -46,37 +63,105 @@ struct Clock_sim {
   + finished():bool
 }
 
-struct Integrator{
-  + required():form
-  + step(state, sys, ctx, dt)
+class Integrator <<trait>>{
+  + requires(&self) -> Form
+  + step(&mut self, particles: &mut ParticleSet, system: &mut dyn DynamicalSystem, ctx: StepContext<'_>, dt: f64)
+  + name(&self) -> &str
 }
 
 struct Species{
-  - name
-  - charge
-  - mass
-  - particle: ParticleSet
-  - sys
+  - name: String
+  - charge: f64
+  - particles: ParticleSet
+  - system: Box<dyn DynamicalSystem>
+}
+
+enum Form{
+  - Plain
+  - Lorentz
+  - Split 
+}
+
+class SplitForm <<trait>>{
+  + linear(&self, ctx: StepContext<'_>) -> [[f64; 6]; 6]
+  + nonlinear(&mut self, ctx: StepContext<'_>, state: &ParticleSet, out: &mut ParticleSet)
+}
+
+class DynamicalSystem <<trait>>{
+  + rhs(&mut self, ctx: StepContext<'_>, state: &ParticleSet, out: &mut ParticleSet)
+  + as_lorentz(&self) -> Option<&dyn LorentzForm>
+  + as_split(&mut self) -> Option<&mut dyn SplitForm>
+}
+
+class LorentzForm <<trait>>{
+  + charge_to_mass(&self) -> f64
+}
+
+struct ParticleData{
+  - x : Vec<f64>
+  - y : Vec<f64>
+  - z : Vec<f64>
+  - ux : Vec<f64>
+  - uy : Vec<f64>
+  - uz : Vec<f64>
+  - weight : Vec<f64>
 }
 
 struct ParticleSet{
-  - x
-  - y
-  - z
-  - ux
-  - uy 
-  - uz 
-  - weight
+  - data: ParticleData
+  - ids: Vec<u64>
+}
+
+struct "SpeciesView<'a>"{
+  - name: &'a str
+  - particles: &'a ParticleSet
+}
+
+struct "StepView<'a>"{
+  - t: f64 
+  - step: usize
+  - species: &'a [SpeciesView<'a>]
+  - medium: &'a dyn Medium
+}
+
+enum CoreError{
+  + LengthMismatch
+  + NonFinite
+  + NegattiveWeight
+}
+
+struct Stepper{
+  - species: Species
+  - integrator: Box<dyn Integrator>
 }
 
 SimulationBuilder ..> Simulation : builds + validates
-TrajRecorder ..> Diagnostic 
-EmittanceDiag ..> Diagnostic
 Diagnostic ..* Simulation
 ParticleSet ..> Species
+DynamicalSystem ..> Species
 Species ..* Stepper
 Stepper ..* Simulation
 Clock_sim ..* Simulation
 Integrator ..* Stepper
+ParticleData ..* ParticleSet
+FieldBuffer ..|>Medium
+"Source<'a>" ..|>Medium
+ParticleSet ..* "Source<'a>"
+"StepContext<'a>" *-- Medium
+"StepContext<'a>" --|> SplitForm
+"StepContext<'a>" --|> DynamicalSystem
+SplitForm --|> DynamicalSystem
+LorentzForm --|> DynamicalSystem
+ParticleSet --* DynamicalSystem
+ParticleSet --* SplitForm
+ParticleSet --* Integrator
+Form --* Integrator
+"StepContext<'a>" --|> Integrator
+DynamicalSystem --|> Integrator
+"StepView<'a>" *.. Medium
+"StepView<'a>" *.. "SpeciesView<'a>"
+"SpeciesView<'a>" *.. ParticleSet
+Diagnostic *.. "StepView<'a>"
+Diagnostic *.. CoreError
 
 @enduml
