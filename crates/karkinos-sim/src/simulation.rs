@@ -90,7 +90,7 @@ impl Simulation {
         self.record_diagnostics()?;
         Ok(())
     }
-    
+
     /// Some docs here
     fn record_diagnostics(&mut self) -> Result<(), SimError> {
         // Check if there are any diagnostics scheduled

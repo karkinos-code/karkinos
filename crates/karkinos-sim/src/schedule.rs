@@ -1,5 +1,5 @@
-//! Diagnostic scheduling: [`Scheduled`] pairs a `karkinos-core`
-//! [`Diagnostic`] with how often it runs.
+//! Diagnostic scheduling: `Scheduled` pairs a `karkinos-core`
+//! `Diagnostic` with how often it runs.
 
 use std::num::NonZeroUsize;
 
