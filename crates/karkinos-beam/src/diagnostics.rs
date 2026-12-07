@@ -2,7 +2,7 @@
 
 
 
-use crate::particles::ParticleSey;
+use karkinos_core::ensemble::ParticleSet;
 
 //################################### Weighted_mean ###################################//
 // Checks that values have one entry per particle
