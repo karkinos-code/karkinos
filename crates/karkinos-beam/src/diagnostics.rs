@@ -5,7 +5,7 @@ use karkinos_core::ensemble::ParticleSet;
 //################################### Weighted_mean ###################################//
 /// Checks that values have one entry per particle
 /// Returns None if the total weight in zero
-/// values is fo rthe quantity for which the weighted_sum is calculated like position, speed, etc.
+/// values is fo rthe quantity for which the `weighted_sum` is calculated like position, speed, etc.
 ///
 /// # Panics
 /// Something here eventually
