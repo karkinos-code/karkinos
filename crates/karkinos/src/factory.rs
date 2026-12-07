@@ -2,17 +2,17 @@
 
 use std::path::PathBuf;
 
-use karkinos_beam::system::LorentzSystem;
-use karkinos_beam::recorder::ParticleCsv;
 use karkinos_beam::generate::GaussianBeam;
+use karkinos_beam::recorder::ParticleCsv;
+use karkinos_beam::system::LorentzSystem;
 
-use karkinos_medium::analytic::LinearBubble;
 use karkinos_integrators::boris::Boris;
-use karkinos_sim::species::Species;
-use karkinos_sim::schedule::Scheduled;
-use karkinos_sim::simulation::Simulation;
+use karkinos_medium::analytic::LinearBubble;
 use karkinos_sim::builder::SimulationBuilder;
 use karkinos_sim::error::SimError;
+use karkinos_sim::schedule::Scheduled;
+use karkinos_sim::simulation::Simulation;
+use karkinos_sim::species::Species;
 
 /// Something here
 #[derive(Debug, Clone)]
@@ -94,17 +94,21 @@ impl LinearBubbleDemo {
             sigma_uz: self.sigma_uz,
             weight: 1.0,
             seed: self.seed,
-        }.generate()?;
+        }
+        .generate()?;
 
         let n = particles.len();
         let system = Box::new(LorentzSystem::new(-1.0, n));
         let integrator = Box::new(Boris::new(n));
         let species = Species::new("electrons", -1.0, particles, system);
-        let output = Scheduled::every(self.output_every, Box::new(ParticleCsv::new(self.output_dir.clone())?));
+        let output = Scheduled::new(
+            Box::new(ParticleCsv::new(self.output_dir.clone())?),
+            self.output_every,
+        );
         SimulationBuilder::new(self.dt, self.t_end)
-                           .medium(Box::new(self.bubble.clone()))
-                           .add_species(species, integrator)
-                           .add_diagnostic(output)
-                           .build()
+            .medium(Box::new(self.bubble.clone()))
+            .add_species(species, integrator)
+            .add_diagnostic(output)
+            .build()
     }
 }

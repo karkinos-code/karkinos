@@ -1,13 +1,11 @@
 //! Command-line interface for Karkinos.
 
+use karkinos::LinearBubbleDemo;
 use std::path::PathBuf;
 use std::time::Instant;
-use karkinos::LinearBubbleDemo;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let dir = std::env::args()
-              .nth(1)
-              .unwrap_or_else(|| "out".to_string());
+    let dir = std::env::args().nth(1).unwrap_or_else(|| "out".to_string());
 
     let demo = LinearBubbleDemo {
         output_dir: PathBuf::from(dir),
