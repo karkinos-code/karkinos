@@ -17,3 +17,8 @@ workspace = true
 
 [dependencies]
 karkinos = { workspace = true }
+
+[[bin]]
+name = "karkinos"
+path = "src/main.rs"
+doc  = false
