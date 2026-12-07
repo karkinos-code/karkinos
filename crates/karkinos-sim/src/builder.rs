@@ -1,13 +1,13 @@
 //! Builder that assembles and validates a simulation.
 
-use karkinos_core::system::Form;
-use karkinos_core::medium::Medium;
 use karkinos_core::integrator::Integrator;
+use karkinos_core::medium::Medium;
+use karkinos_core::system::Form;
 
-use crate::simulation::Simulation;
 use crate::error::SimError;
-use crate::species::{Species, Stepper};
 use crate::schedule::Scheduled;
+use crate::simulation::Simulation;
+use crate::species::{Species, Stepper};
 
 /// Collects the pieces of a simulation and checks them in `build`.
 #[derive(Debug)]
@@ -47,7 +47,10 @@ impl SimulationBuilder {
     /// Adds a species, advanced by `integrator`.
     #[must_use]
     pub fn add_species(mut self, s: Species, i: Box<dyn Integrator>) -> Self {
-        self.steppers.push(Stepper { species: s, integrator: i });
+        self.steppers.push(Stepper {
+            species: s,
+            integrator: i,
+        });
         self
     }
 
@@ -64,20 +67,22 @@ impl SimulationBuilder {
     /// something here eventually
     pub fn build(mut self) -> Result<Simulation, SimError> {
         // First check: ensure that dt and t_end are positive and finite
-        if !(self.dt.is_finite() && self.dt > 0.0 && self.t_end.is_finite() && self.t_end > 0.0) { 
+        if !(self.dt.is_finite() && self.dt > 0.0 && self.t_end.is_finite() && self.t_end > 0.0) {
             return Err(SimError::InvalidTime {
                 dt: self.dt,
                 t_end: self.t_end,
-            }); 
+            });
         }
 
         // Second check: ensure that there is at least one medium present
         let medium = self.medium.ok_or(SimError::MissingMedium)?;
 
         // Third check: ensure that there is at least one particle species
-        if self.steppers.is_empty() { return Err(SimError::NoSpecies); }
+        if self.steppers.is_empty() {
+            return Err(SimError::NoSpecies);
+        }
 
-        // Fourth check: ensure that the dynamical system matches the 
+        // Fourth check: ensure that the dynamical system matches the
         // integrator's capabilities
         for stepper in &mut self.steppers {
             let ok = match stepper.integrator.requires() {
@@ -109,6 +114,12 @@ impl SimulationBuilder {
         }
 
         // If all of the checks pass, return an Ok result
-        Ok(Simulation::new(self.dt, n_steps, medium, self.steppers, self.diagnostics))
+        Ok(Simulation::new(
+            self.dt,
+            n_steps,
+            medium,
+            self.steppers,
+            self.diagnostics,
+        ))
     }
 }
