@@ -1,14 +1,13 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! Karkinos: fast particle tracking for plasma-based accelerators
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+pub use karkinos_beam as beam;
+pub use karkinos_core as core;
+pub use karkinos_integrators as integrators;
+pub use karkinos_io as io;
+pub use karkinos_medium as medium;
+pub use karkinos_optics as optics;
+pub use karkinos_radiation as radiation;
+pub use karkinos_sim as sim;
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub mod factory;
+pub use factory::LinearBubbleDemo;
