@@ -2,4 +2,5 @@ properdocs
 mkdocs-cinder
 mkdocstrings[python]
 mkdocs-gen-files
+mkdocs-bibtex
 pymdown-extensions>=10.0
