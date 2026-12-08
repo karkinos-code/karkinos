@@ -1,0 +1,37 @@
+site_name: Karkinos
+site_url: https://karkinos-code.github.io/karkinos/
+repo_url: https://github.com/karkinos-code/karkinos
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Documentation:
+    - Overview: documentation.md
+    - The Beam: beam.md
+    - Time Integration: integrators.md
+
+
+theme:
+  name: cinder
+  highlightjs: true
+  hljs_languages:
+    - rust
+    - toml
+
+markdown_extensions:
+  - pymdownx.snippets:
+      base_path: ["docs"]
+      check_paths: true
+  - pymdownx.arithmatex:
+      generic: true
+  - footnotes
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+plugins:
+  - search
+  - bibtex:
+      bib_file: "references.bib"
