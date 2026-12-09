@@ -14,11 +14,25 @@ const ALPHA: [f64; 4] = [0.0, 0.5, 0.5, 1.0];
 const BETA: [f64; 4] = [1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0];
 
 /// Defines RK4 object. This is a public object.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 #[allow(missing_docs)]
 pub struct RK4 {
     /// Initialize a new temporary/intermediate state as float64 value
-    pub state_star: f64,
+    pub state_star: ParticleSet,
+    pub rhs: ParticleSet,
+    pub dq: ParticleSet,
+}
+
+impl RK4 {
+    /// Create RK4 integrator intermediate state
+    #[must_use]
+    pub fn new(n: usize) -> Self {
+        Self {
+            state_star: ParticleSet::zeros(n),
+            rhs: ParticleSet::zeros(n),
+            dq: ParticleSet::zeros(n),
+        }
+    }
 }
 
 /// Integrator implementation of RK4.
@@ -108,7 +122,7 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
 )]
 mod tests {
     use super::*; // Carries in everything from the file above
-    use karkinos_core::ensemble::ParticleData;
+    use karkinos_core::ensemble::{ParticleDataMut, ParticleData};
     use karkinos_core::medium::{FieldBuffer, Medium};
 
     /// Function to set all fields in `FieldBuffer` to equal zero. Consider making this (along with
@@ -179,7 +193,7 @@ mod tests {
     }
 
     /// Function to run time integration with simple oscillator system
-    fn run(integrator: &mut dyn Integrator, dt: f64) -> f64 {
+    fn run(integrator: &mut dyn Integrator, n_timesteps: u32) -> f64 {
         // Define fields with the simplest exact solution by defining x0 = 1, ux0 = 0
         // Using 3 particles for some physical spread
         let x0 = vec![1.0, 0.0, 0.5];
@@ -196,14 +210,17 @@ mod tests {
         .unwrap(); // Panic if this returns an error
         let medium = NullMedium;
         let mut system = Oscillator;
-        let n_timesteps = (1.0 / dt).round() as usize; // Unsigned integer
-        let t_final = n_timesteps as f64 * dt; // Final time
+        let t_final = 1.0;
+        let dt = t_final / f64::from(n_timesteps);
+        //let n_timesteps = (1.0 / dt).round() as usize; // Unsigned integer
+        //let t_final = n_timesteps as f64 * dt;  // Final time
         let mut sum_err = 0.0; // Sum of squared errors (L2 error)
 
         // Time-stepping loop of integration scheme
         for n in 0..n_timesteps {
             let ctx = StepContext {
-                t: n as f64 * dt,
+                //t: n as f64 * dt,
+                t: f64::from(n) * dt,
                 medium: &medium,
             };
             integrator.step(&mut particles, &mut system, ctx, dt);
@@ -223,6 +240,9 @@ mod tests {
         sum_err.sqrt()
     }
 
+    // Allow casting of nt (number of temporal resolutions)
+    // nt << 2^53, so cast is exact
+    #[allow(clippy::cast_precision_loss)]
     fn least_squares_slope(dts: &[f64], errors: &[f64]) -> f64 {
         let nt = dts.len();
         let mut xs = Vec::new();
@@ -259,22 +279,27 @@ mod tests {
         let expected_order = 4.0;
         let tol = 0.1;
 
-        let dt1 = 0.1;
-        let dt2 = 0.05; // Halve prior dt
-        let dt3 = 0.025; // Halve prior dt
-        let mut rk = RK4 { state_star: 0.0 };
-        let err1 = run(&mut rk, dt1);
-        let err2 = run(&mut rk, dt2);
-        let err3 = run(&mut rk, dt3);
+        let steps: [u32; 5] = [20, 40, 80, 160, 320];
+        let mut dts = Vec::new();
+        let mut errors = Vec::new();
 
+        // Header for printout
+        println!("{:>6} {:>12} {:>14}", "steps", "dt", "error");
         // Compute slope value from runs using least squares
-        let dts = vec![dt1, dt2, dt3];
-        let errors = vec![err1, err2, err3];
+        for n in steps {
+            let dt = 1.0 / f64::from(n);
+            let err = run(&mut RK4::new(3), n);
+            dts.push(dt); // Calculate dt used for run
+            errors.push(err); // Run with n steps
+            println!("{n:>6} {dt:>12.4e} {err:>14.6e}");
+        }
+
         let order = least_squares_slope(&dts, &errors);
-        // println!("{err1}");
+        println!("Observed order of accuracy = {order:.4}");
+
         assert!(
             (order - expected_order).abs() < tol,
-            "Observed order of accuracy = {order}"
+            "Observed order of accuracy = {order:.4}"
         );
     }
 }
