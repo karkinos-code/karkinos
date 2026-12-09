@@ -122,7 +122,7 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
 )]
 mod tests {
     use super::*; // Carries in everything from the file above
-    use karkinos_core::ensemble::{ParticleDataMut, ParticleData};
+    use karkinos_core::ensemble::{ParticleData, ParticleDataMut};
     use karkinos_core::medium::{FieldBuffer, Medium};
 
     /// Function to set all fields in `FieldBuffer` to equal zero. Consider making this (along with

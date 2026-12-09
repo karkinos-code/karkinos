@@ -65,7 +65,7 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
 )]
 mod tests {
     use super::*; // Carries in everything from the file above
-    use karkinos_core::ensemble::{ParticleDataMut, ParticleData};
+    use karkinos_core::ensemble::{ParticleData, ParticleDataMut};
     use karkinos_core::medium::{FieldBuffer, Medium};
 
     /// Function to set all fields in `FieldBuffer` to equal zero. Consider making this (along with
@@ -221,22 +221,22 @@ mod tests {
     fn first_order_accuracy() {
         let expected_order = 1.0;
         let tol = 0.1;
-        
-        let steps: [u32; 5] = [20,40,80,160,320];
+
+        let steps: [u32; 5] = [20, 40, 80, 160, 320];
         let mut dts = Vec::new();
         let mut errors = Vec::new();
 
         //Header for printout
-        println!("{:>6} {:>12} {:>14}","steps","dt","error");
+        println!("{:>6} {:>12} {:>14}", "steps", "dt", "error");
         for n in steps {
-            let dt = 1.0 / f64::from(n);    // Calculate dt used for run
-            let err = run(&mut Euler,n);    // Run with n steps for error
+            let dt = 1.0 / f64::from(n); // Calculate dt used for run
+            let err = run(&mut Euler, n); // Run with n steps for error
             dts.push(dt);
             errors.push(err);
             println!("{n:>6} {dt:>12.4e} {err:>14.6e}");
         }
 
-        let order = least_squares_slope(&dts,&errors);
+        let order = least_squares_slope(&dts, &errors);
         println!("Observed order of accuracy = {order:.4}");
 
         assert!(
