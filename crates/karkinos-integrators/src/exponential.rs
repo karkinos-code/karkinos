@@ -137,7 +137,7 @@ mod tests {
 
     /// Function to set all fields in `FieldBuffer` to equal zero. Consider making this (along with
     /// application to `ParticleSet`) a trait.
-    fn set_all_FieldBuffer_fields_zero(out: &mut FieldBuffer) {
+    fn set_all_field_buffer_fields_zero(out: &mut FieldBuffer) {
         //out.ex.fill(0.0); out.ey.fill(0.0); out.ez.fill(0.0);
         //out.bx.fill(0.0); out.by.fill(0.0); out.bz.fill(0.0);
         for f in [
@@ -153,7 +153,7 @@ mod tests {
     }
     /// Function to set all fields in `ParticleSet` to equal zero. Consider making this (along with
     /// application to `FieldBuffer`) a trait.
-    fn set_all_ParticleSet_fields_zero(out: &mut ParticleSet) {
+    fn set_all_particle_set_fields_zero(out: &mut ParticleSet) {
         let ParticleDataMut {
             x,
             y,
@@ -174,7 +174,7 @@ mod tests {
     impl Medium for NullMedium {
         fn fields(&self, _t: f64, _x: &[f64], _y: &[f64], _z: &[f64], out: &mut FieldBuffer) {
             // FieldBuffer has six fields (ex,ey,ez,bx,by,bz)
-            set_all_FieldBuffer_fields_zero(out);
+            set_all_field_buffer_fields_zero(out);
         }
     }
 
@@ -198,7 +198,7 @@ mod tests {
             _state: &ParticleSet,
             out: &mut ParticleSet,
         ) {
-            set_all_ParticleSet_fields_zero(out);
+            set_all_particle_set_fields_zero(out);
         }
     }
 
@@ -209,7 +209,7 @@ mod tests {
             let ux = state.ux();
 
             // Zero-out particle data.
-            set_all_ParticleSet_fields_zero(out);
+            set_all_particle_set_fields_zero(out);
             let data = out.data_mut();
 
             // Set dx/dt = ux, dux/dt = -x.
@@ -225,7 +225,7 @@ mod tests {
     }
 
     /// Function to run time integration with simple oscillator system
-    fn run(integrator: &mut dyn Integrator, dt: f64) -> f64 {
+    fn run(integrator: &mut dyn Integrator, n_timesteps: u32) -> f64 {
         // Define fields with the simplest exact solution by defining x0 = 1, ux0 = 0
         // Using 3 particles for some physical spread
         let x0 = vec![1.0, 0.0, 0.5];
@@ -242,14 +242,17 @@ mod tests {
         .unwrap(); // Panic if this returns an error
         let medium = NullMedium;
         let mut system = Oscillator;
-        let n_timesteps = (1.0 / dt).round() as usize; // Unsigned integer
-        let t_final = n_timesteps as f64 * dt; // Final time
+        let t_final = 1.0;
+        let dt = t_final / f64::from(n_timesteps);
+        //let n_timesteps = (1.0 / dt).round() as usize; // Unsigned integer
+        //let t_final = n_timesteps as f64 * dt; // Final time
         let mut sum_err = 0.0; // Sum of squared errors (L2 error)
 
         // Time-stepping loop of integration scheme
         for n in 0..n_timesteps {
             let ctx = StepContext {
-                t: n as f64 * dt,
+                //t: n as f64 * dt,
+                t: f64::from(n) * dt,
                 medium: &medium,
             };
             integrator.step(&mut particles, &mut system, ctx, dt);
@@ -271,20 +274,38 @@ mod tests {
 
     #[test]
     fn exact_for_linear_system() {
-        let dt1 = 0.1;
-        let dt2 = 0.05; // Halve prior dt
-        let dt3 = 0.025; // Halve prior dt
-        let mut exp = Exponential::new(3);
-        let err1 = run(&mut exp, dt1);
-        let err2 = run(&mut exp, dt2);
-        let err3 = run(&mut exp, dt3);
+        let steps: [u32; 5] = [20, 40, 80, 160, 320];
+        let mut dts = Vec::new();
+        let mut errors = Vec::new();
+
+        // Header for printout
+        println!("{:>6} {:>12} {:>14}", "steps", "dt", "error");
+        for n in steps {
+            let dt = 1.0 / f64::from(n); // Calculate dt used for run
+            let mut exp = Exponential::new(3);
+            let err = run(&mut exp, n); // Run with n steps for error
+            dts.push(dt);
+            errors.push(err);
+            println!("{n:>6} {dt:>12.4e} {err:>14.6e}");
+        }
+
+        //let order = least_squares_slope(&dts, &errors);
+        //println!("Observed order of accuracy = {order:.4}");
+
+        //let dt1 = 0.1;
+        //let dt2 = 0.05; // Halve prior dt
+        //let dt3 = 0.025; // Halve prior dt
+        //let mut exp = Exponential::new(3);
+        //let err1 = run(&mut exp, dt1);
+        //let err2 = run(&mut exp, dt2);
+        //let err3 = run(&mut exp, dt3);
 
         // Compute slope value from runs using least squares
-        let errors = vec![err1, err2, err3];
+        //let errors = vec![err1, err2, err3];
         //println!("{err1}");
         //println!("dts = {:?}\nerrors = {:?}", dts, errors);
         for e in &errors {
-            assert!(*e < 1e-10, "error too large: {e}");
+            assert!(*e < 1e-10, "Error too large: e = {e}");
         }
     }
 }
