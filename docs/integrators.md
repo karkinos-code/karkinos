@@ -5,10 +5,10 @@ layout: docs
 # Summary of Implemented Time Integration Schemes
 | Integration Type | Order of Accuracy | Advantage |
 | :---: | :---: | :--- |
-| Forward Euler | 1 |
-| RK4 | 4 |
-| Boris | 2 |
-| Exponential | 1 |
+| Forward Euler | 1 | Simple implementation, low computational cost. |
+| RK4 | 4 | More accurate while being stable. |
+| Boris | 2 | Better accuracy for one field evaluation. Fast and stable. |
+| Exponential | 1 | Handle stiff ODEs by splitting into two parts. |
 
 ---
 
