@@ -1,28 +1,62 @@
 @startuml
 title Karkinos
 
+' Simulation Setup 
+
 struct SimulationBuilder {
+  - dt: f64
+  - t_end: f64
+  - medium: Option<Box<dyn Medium>>
+  - steppers: Vec<Stepper>
+  - diagnostics: Vec<Scheduled>
   --
-  + from_cfg(cfg) : Result
-  + build() : Result<Simulation>
+  + new(dt: f64, t_end: f64) -> Self
+  + medium(mut self, m: Box<dyn Medium>) -> Self
+  + add_species(mut self, s: Species, i: Box<dyn Integrator>) -> Self
+  + add_diagnostic(mut self, d: Scheduled) -> Self
+  + build(mut self) -> Result<Simulation, SimError>
+}
+
+enum SimError {
+  MissingMedium
+  NoSpecies
+  InvalidTime
+  Incompatible
+  Core(CoreError)
+}
+
+struct Scheduled{
+  - diagnostic: Box<dyn Diagnostic>
+  - every: NonZeroUsize
+  --
+  + new(diagnostic: Box<dyn Diagnostic>, every: usize) -> Self
+  + is_due(&self, step: usize, final_step: usize) -> bool 
 }
 
 struct Simulation {
-  - clock: Clock
+  - time: f64
+  - dt: f64
+  - step_count: usize
+  - nt: usize
   - medium : Box<dyn Medium> 
   - steppers : Vec<Stepper>
-  - diagnostics : Vec<Box<dyn Diagnostic>>
+  - diagnostics: Vec<Scheduled>
   --
-  + step() 
-  + run()
-  + finalize()
-  + run_until()
-  + time()
-  + species(name) : Species 
-  - update_medium()
-  - advance_steppers()
-  - run_due_diags()
+  + new(dt: f64, nt: usize, medium: Box<dyn Medium>, steppers: Vec<Stepper>, diagnostics: Vec<Scheduled>) -> Self
+  + step(&mut self) -> Result<(), SimError>
+  + record_diagnostics(&mut self) -> Result<(), SimError>
+  + run(&mut self) -> Result<(), SimError>
+  + time(&self) -> f64
+  + step_count(&self) -> usize
+  + species(&self, name: &str) -> Option<&Species>
 }
+
+struct Stepper{
+  - species: Species
+  - integrator: Box<dyn Integrator>
+}
+
+' Field and medium
 
 struct FieldBuffer{
   - ex: Vec<f64>
@@ -33,40 +67,36 @@ struct FieldBuffer{
   - bz: Vec<f64>
 }
 
-struct "Source<'a>"{
+struct "Source<'a>" as Source {
   - particles: &'a ParticleSet
   - charge: f64
 }
 
 class Medium <<trait>>{
   + fields(&self, t: f64, x: &[f64], y: &[f64], z: &[f64], out: &mut FieldBuffer)
-  + update(&mut self, _t: f64, _sources: &[Source<'_>])
+  + update(&mut self, t: f64, sources: &[Source<'_>])
 }
 
-struct "StepContext<'a>"{
+struct "StepContext<'a>" as StepContext {
   - t: f64
   - medium: &'a dyn Medium
 }
 
-struct Diagnostic {
-  + record(&mut self, view: &StepView<'_>) -> Result<(), CoreError>
-  + finalize(&mut self) -> Result<(), CoreError>
+' Particles and dynamics
+
+struct ParticleData{
+  - x : Vec<f64>
+  - y : Vec<f64>
+  - z : Vec<f64>
+  - ux : Vec<f64>
+  - uy : Vec<f64>
+  - uz : Vec<f64>
+  - weight : Vec<f64>
 }
 
-struct Clock_sim {
-  - t
-  - dt
-  - step
-  - end
-  --
-  + advance()
-  + finished():bool
-}
-
-class Integrator <<trait>>{
-  + requires(&self) -> Form
-  + step(&mut self, particles: &mut ParticleSet, system: &mut dyn DynamicalSystem, ctx: StepContext<'_>, dt: f64)
-  + name(&self) -> &str
+struct ParticleSet{
+  - data: ParticleData
+  - ids: Vec<u64>
 }
 
 struct Species{
@@ -74,6 +104,12 @@ struct Species{
   - charge: f64
   - particles: ParticleSet
   - system: Box<dyn DynamicalSystem>
+}
+
+class Integrator <<trait>>{
+  + requires(&self) -> Form
+  + step(&mut self, particles: &mut ParticleSet, system: &mut dyn DynamicalSystem, ctx: StepContext<'_>, dt: f64)
+  + name(&self) -> &str
 }
 
 enum Form{
@@ -97,27 +133,19 @@ class LorentzForm <<trait>>{
   + charge_to_mass(&self) -> f64
 }
 
-struct ParticleData{
-  - x : Vec<f64>
-  - y : Vec<f64>
-  - z : Vec<f64>
-  - ux : Vec<f64>
-  - uy : Vec<f64>
-  - uz : Vec<f64>
-  - weight : Vec<f64>
+' Diagnostics
+
+class Diagnostic <<trait>>{
+  + record(&mut self, view: &StepView<'_>) -> Result<(), CoreError>
+  + finalize(&mut self) -> Result<(), CoreError>
 }
 
-struct ParticleSet{
-  - data: ParticleData
-  - ids: Vec<u64>
-}
-
-struct "SpeciesView<'a>"{
+struct "SpeciesView<'a>" as SpeciesView{
   - name: &'a str
   - particles: &'a ParticleSet
 }
 
-struct "StepView<'a>"{
+struct "StepView<'a>" as StepView{
   - t: f64 
   - step: usize
   - species: &'a [SpeciesView<'a>]
@@ -125,43 +153,65 @@ struct "StepView<'a>"{
 }
 
 enum CoreError{
-  + LengthMismatch
-  + NonFinite
-  + NegattiveWeight
+  LengthMismatch
+  NonFinite
+  NegativeWeight
 }
 
-struct Stepper{
-  - species: Species
-  - integrator: Box<dyn Integrator>
-}
+' Relationships 
 
-SimulationBuilder ..> Simulation : builds + validates
-Diagnostic ..* Simulation
-ParticleSet ..> Species
-DynamicalSystem ..> Species
-Species ..* Stepper
-Stepper ..* Simulation
-Clock_sim ..* Simulation
-Integrator ..* Stepper
-ParticleData ..* ParticleSet
-FieldBuffer ..|>Medium
-"Source<'a>" ..|>Medium
-ParticleSet ..* "Source<'a>"
-"StepContext<'a>" *-- Medium
-"StepContext<'a>" --|> SplitForm
-"StepContext<'a>" --|> DynamicalSystem
-SplitForm --|> DynamicalSystem
-LorentzForm --|> DynamicalSystem
-ParticleSet --* DynamicalSystem
-ParticleSet --* SplitForm
-ParticleSet --* Integrator
-Form --* Integrator
-"StepContext<'a>" --|> Integrator
-DynamicalSystem --|> Integrator
-"StepView<'a>" *.. Medium
-"StepView<'a>" *.. "SpeciesView<'a>"
-"SpeciesView<'a>" *.. ParticleSet
-Diagnostic *.. "StepView<'a>"
-Diagnostic *.. CoreError
+SimulationBuilder --> Simulation : builds + validates
+SimulationBuilder --> SimError
+SimulationBuilder --> Integrator
+SimulationBuilder *-- "0..1" Medium
+SimulationBuilder *-- "*" Stepper
+SimulationBuilder *-- "*" Scheduled
+
+Simulation *-- "1" Medium
+Simulation *-- "*" Stepper
+Simulation *-- "*" Scheduled
+Simulation --> SimError
+Simulation --> StepView : creates
+Simulation --> StepContext : creates
+
+Stepper *-- "1" Species 
+Stepper *-- "1" Integrator
+
+Species *-- "1" ParticleSet
+Species *-- "1" DynamicalSystem
+
+Medium ..> FieldBuffer
+Medium ..> Source
+
+Integrator ..> Form
+Integrator ..> ParticleSet
+Integrator ..> DynamicalSystem
+Integrator ..> StepContext
+
+DynamicalSystem ..> StepContext
+DynamicalSystem ..> ParticleSet
+DynamicalSystem ..> LorentzForm : as_lorentz()
+DynamicalSystem ..> SplitForm : as_split()
+
+SplitForm ..> StepContext
+SplitForm ..> ParticleSet
+
+Diagnostic ..> StepView
+Diagnostic ..> CoreError
+
+ParticleSet *-- "1" ParticleData
+
+Scheduled *-- "1" Diagnostic
+
+Source --> "1" ParticleSet
+
+StepContext --> "1" Medium
+
+StepView --> "1" Medium 
+
+SpeciesView --> "1" ParticleSet
+
+SimError ..> CoreError : wraps 
+
 
 @enduml
