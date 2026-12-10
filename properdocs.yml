@@ -8,9 +8,9 @@ nav:
   - Usage: usage.md
   - Documentation:
     - Overview: documentation.md
-    - The Beam: beam.md
+    - Mediums: medium.md
     - Time Integration: integrators.md
-
+    - Continuous Integration: ci_cd.md
 
 theme:
   name: cinder
