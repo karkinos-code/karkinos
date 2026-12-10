@@ -6,7 +6,7 @@ layout: home
 # Karkinos
 Karkinos (Καρκινος), also known as Cancer or Carcinus, was a giant crab in Greek mythology. As a secondary character to the myth of Heracles, he attacks the hero on Hera's orders while Heracles battles Hydra. Karkinos becomes the constellation Cancer as a reward from Hera after he falls to Heracles.
 
-## The Code
+## The Code <img src="./images_for_docs/rustacean-flat-happy.png" alt="Rustacean" width="50"/>
 The development of this code base began in the "Methods and Practice of Scientific Computing" course at the University of Michigan (NERS 570) in the Fall 2026 semester, under the instruction of Prof. Brendan Kochunas, Department of Nuclear Engineering and Radiological Sciences.
 
 Karkinos is written in [Rust](https://rust-lang.org/), a memory-efficient low-level programming language that blends in the ergonomics of high-level programming.

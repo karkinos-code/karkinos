@@ -51,14 +51,96 @@ Finally, the quantity is used to update the $\texttt{ParticleSet}$ that is retur
 
 The Boris algorithm is a numerical integration scheme that advances charged particles in electric and magnetic fields under the Lorentz force, introduced by Jay Boris in 1970 [@boris1970relativistic]. This algorithm is central in time and second-order in space, utilizing a leapfrog structure.
 
+Generally, the Boris algorithm applies a full electric acceleration in two half steps with a magnetic roation applied in between.
+Starting off, the algorithm drifts the particles by a half step in time,
+
+$$
+x^{1/2} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
+$$
+
+to then obtain the electric and magnetic fields acting on the particles at that point in time.
+
+A half electric kick, or a half velocity update from the electric field, is computed as,
+
+$$
+\mathbf{u}^- = \mathbf{u}^n + \frac{q}{m}\frac{\Delta t}{2} \mathbf{E}
+$$
+
+The magnetic rotation is then applied. First, the Lorentz factor, $\gamma$, rotation vector, $\mathbf{t}$ (scaling of magnetic field), and scaled vector, $\mathbf{s}$ (keeps rotated speed exact), are calculated.
+
+$$
+\begin{aligned}
+    \gamma^- &= \sqrt{1 + \left| \mathbf{u}^- \right|^2} \\
+    \mathbf{t} &= \frac{q}{m}\frac{\Delta t}{2} \mathbf{B} / \gamma^- \\
+    \mathbf{s} &= \frac{2\mathbf{t}}{1 + \left| \mathbf{t} \right|^2}
+\end{aligned}
+$$
+
+such that the update to the velocity field due to the rotation is an update of an intermediate velocity, $\mathbf{u^\prime}$, from the pre-rotation but post kick velocity.
+
+$$
+\begin{aligned}
+    \mathbf{u^\prime} &= \mathbf{u}^- + \mathbf{u}^- \times \mathbf{t} \\
+    \mathbf{u^+} &= \mathbf{u}^- + \mathbf{u^\prime} \times s
+\end{aligned}
+$$
+
+The second electric kick is finally applied to fully update velocity,
+
+$$
+\mathbf{u}^{n+1} = \mathbf{u}^+ + \frac{q}{m}\frac{\Delta t}{2}\mathbf{E}
+$$
+
+And we complete the full position update with a drift from this second kick.
+
+$$
+x^{n+1} = x^{1/2} + \frac{\Delta t}{2} \mathbf{u}^{n+1} / \gamma^{n+1}
+$$
+
+
 ---
 # Implicit-Explicit Integration Schemes
-**Exponential Method**
+## Exponential Method
+Exponential time integration is a numerical integration method designed to solve stiff systems of ODEs via integrating the stiff linear part exactly (i.e. a zero nonlinear term), using matrix exponentials, while approximating the nonlinear component.
+It is generally noted that the linear terms are generally responsible for stiffness in spectral simulations.
 
-The exponential integration method is a type of scheme that solves stiff differential equations via integrating the stiff linear part exactly (i.e. a zero nonlinear term), using matrix exponentials, while approximating the nonlinear components.
-It is noted that generally for spectral simulations, the linear terms contribute to the stiffness of the ODE(s) [@gurevich2020expoential].
+Different ETD methods arise by the different approximations one may apply to the integration.
+Current implementations only provide a first order ETD scheme.
 
-In this code base, exponential integration was implemented as a forward Euler exponential integration. Hence, we expect the implemented temporal scheme to be only first order accurate.
+Note that the following descriptions of the ETD method is derived from the lecture notes of a numerical methods course at the University of Muenster[@gurevich2016exponential].
+
+This methodology separates a nonlinear evolution equation into a linear, $\mathcal{L}$, and nonlinear, $\mathcal{N}(y)$, component:
+
+$$
+y_t = \mathcal{L}y + \mathcal{N}(y)
+$$
+
+For simplicity, the linear operator, $\mathcal{L}$, will be rewritten as the scalar, $q$.
+An integrating factor of $e^{-qt}$ is multiplied to both sides of the system and the full equation is integrated over a single time step, $\Delta t$.
+The exact relation,
+
+$$
+\begin{aligned}
+    \left( y(t^{n+1})e^{-q\Delta t} - y(t^n)\right) e^{-qt^n} &= \int_{t^n}^{t^n + \Delta t} e^{-qt} \mathcal{N}(y,t) dt \\
+    y^{n+1} &= y^n e^{q\Delta t} + e^{q\Delta t} \int_0^h e^{-q\tau} \mathcal{N}(y(x,t^n + \tau), t^n + \tau) d\tau 
+\end{aligned}
+$$
+
+arises and is the main subject of approximation--which leads to the various orders of accuracies of the various ETD schemes.
+
+To design a first order accurate scheme, the  integral is approximated in the simplest manner such that $\mathcal{N}$ is constant when advancing in time,
+
+$$
+\mathcal{N} = \mathcal{N}^n + \mathcal{O}(\Delta t)
+$$
+
+resulting in the update equation:
+
+$$
+y^{n+1} = y^n e^{q\Delta t} + \mathcal{N}^n\frac{e^{q\Delta t} - 1}{q}
+$$
+
+Higher-order ETD schemes may be derived in a similar manner as is done for this first order approximation.
 
 ---
 
