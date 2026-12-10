@@ -160,19 +160,19 @@ enum CoreError{
 
 ' Relationships 
 
-SimulationBuilder --> Simulation : builds + validates
-SimulationBuilder --> SimError
-SimulationBuilder --> Integrator
+SimulationBuilder ..> Simulation : builds + validates
+SimulationBuilder ..> SimError
+SimulationBuilder ..> Integrator
 SimulationBuilder *-- "0..1" Medium
 SimulationBuilder *-- "*" Stepper
 SimulationBuilder *-- "*" Scheduled
+SimulationBuilder ..> Species
 
 Simulation *-- "1" Medium
 Simulation *-- "*" Stepper
 Simulation *-- "*" Scheduled
-Simulation --> SimError
-Simulation --> StepView : creates
-Simulation --> StepContext : creates
+Simulation ..> SimError
+Simulation ..> Species
 
 Stepper *-- "1" Species 
 Stepper *-- "1" Integrator
@@ -208,10 +208,11 @@ Source --> "1" ParticleSet
 StepContext --> "1" Medium
 
 StepView --> "1" Medium 
+StepView --> "*" SpeciesView
 
 SpeciesView --> "1" ParticleSet
 
-SimError ..> CoreError : wraps 
+SimError *.. CoreError : wraps 
 
 
 @enduml
