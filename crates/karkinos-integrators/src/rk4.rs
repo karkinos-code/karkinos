@@ -1,4 +1,6 @@
 //! Fourth Order Runge-Kutta: y^{n+1} = y^n + (dt / 6) * (k1 + 2*k2 + 2*k3 + k4)
+// Parallelization
+use rayon::prelude::*;
 
 use karkinos_core::context::StepContext;
 use karkinos_core::ensemble::{ParticleDataMut, ParticleSet};
@@ -12,6 +14,9 @@ use karkinos_core::system::{DynamicalSystem, Form};
 const ALPHA: [f64; 4] = [0.0, 0.5, 0.5, 1.0];
 // Coefficients for full update weighting of intermediate functions
 const BETA: [f64; 4] = [1.0 / 6.0, 1.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0];
+
+// Parallelization threshold; if beyond this point, then keep serial
+const PAR_THRESHOLD: usize = 100_000;
 
 /// Defines RK4 object. This is a public object.
 #[derive(Debug)]
@@ -62,9 +67,9 @@ impl Integrator for RK4 {
             //    state_star.copy_from(particles);
             //} else {
             // state_star = state + (alpha[k] * rhs * dt)
+            //}
             state_star.copy_from(particles);
             add_scaled(&mut state_star, ALPHA[k] * dt, &rhs);
-            //}
 
             // Compute rhs at the intermediate state/time
             let ctx_star = StepContext {
@@ -106,11 +111,26 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
         (uz, k.uz()),
     ];
 
-    for (out_field, k_field) in pairs {
-        for i in 0..out_field.len() {
-            out_field[i] += a * k_field[i];
+    for (out_field,k_field) in pairs {
+        for (o, k) in out_field.iter_mut().zip(k_field.iter()) {
+            *o += a * k;
         }
     }
+
+    //for (out_field, k_field) in pairs {
+    //    if out_field.len() < PAR_THRESHOLD {
+    //        out_field.iter_mut().zip(k_field).for_each(|(o, k)| *o += a * k);
+    //    } else {
+    //        out_field.par_iter_mut().zip(k_field.par_iter()).with_min_len(8192).for_each(|(o, k)| *o += a * k);
+    //    }
+    //}
+    
+    //for (out_field, k_field) in pairs {
+    //    out_field.par_iter_mut().zip(k_field.par_iter()).for_each(|(o, k)| *o += a * k);
+        //for i in 0..out_field.len() {
+        //    out_field[i] += a * k_field[i];
+        //}
+    //}
 }
 
 /// Unit test: convergence test to ensure order of accuracy.
