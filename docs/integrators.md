@@ -51,11 +51,11 @@ Finally, the quantity is used to update the $\texttt{ParticleSet}$ that is retur
 
 The Boris algorithm is a numerical integration scheme that advances charged particles in electric and magnetic fields under the Lorentz force, introduced by Jay Boris in 1970 [@boris1970relativistic]. This algorithm is central in time and second-order in space, utilizing a leapfrog structure.
 
-Generally, the Boris algorithm applies a full electric acceleration in two half steps with a magnetic roation applied in between.
+Generally, the Boris algorithm applies a full electric acceleration in two half steps with a magnetic rotation applied in between.
 Starting off, the algorithm drifts the particles by a half step in time,
 
 $$
-x^{1/2} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
+x^{n+(1/2)} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
 $$
 
 to then obtain the electric and magnetic fields acting on the particles at that point in time.
@@ -81,7 +81,7 @@ such that the update to the velocity field due to the rotation is an update of a
 $$
 \begin{aligned}
     \mathbf{u^\prime} &= \mathbf{u}^- + \mathbf{u}^- \times \mathbf{t} \\
-    \mathbf{u^+} &= \mathbf{u}^- + \mathbf{u^\prime} \times s
+    \mathbf{u^+} &= \mathbf{u}^- + \mathbf{u^\prime} \times \mathbf{s}
 \end{aligned}
 $$
 
@@ -94,7 +94,7 @@ $$
 And we complete the full position update with a drift from this second kick.
 
 $$
-x^{n+1} = x^{1/2} + \frac{\Delta t}{2} \mathbf{u}^{n+1} / \gamma^{n+1}
+x^{n+1} = x^{n+(1/2)} + \frac{\Delta t}{2} \mathbf{u}^{n+1} / \gamma^{n+1}
 $$
 
 
@@ -112,7 +112,7 @@ Note that the following descriptions of the ETD method is derived from the lectu
 This methodology separates a nonlinear evolution equation into a linear, $\mathcal{L}$, and nonlinear, $\mathcal{N}(y)$, component:
 
 $$
-y_t = \mathcal{L}y + \mathcal{N}(y)
+\partial_t y = \mathcal{L}y + \mathcal{N}(y)
 $$
 
 For simplicity, the linear operator, $\mathcal{L}$, will be rewritten as the scalar, $q$.
@@ -122,7 +122,7 @@ The exact relation,
 $$
 \begin{aligned}
     \left( y(t^{n+1})e^{-q\Delta t} - y(t^n)\right) e^{-qt^n} &= \int_{t^n}^{t^n + \Delta t} e^{-qt} \mathcal{N}(y,t) dt \\
-    y^{n+1} &= y^n e^{q\Delta t} + e^{q\Delta t} \int_0^h e^{-q\tau} \mathcal{N}(y(x,t^n + \tau), t^n + \tau) d\tau 
+    y^{n+1} &= y^n e^{q\Delta t} + e^{q\Delta t} \int_0^{\Delta t} e^{-q\tau} \mathcal{N}(y(x,t^n + \tau), t^n + \tau) d\tau 
 \end{aligned}
 $$
 
