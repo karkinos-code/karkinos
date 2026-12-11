@@ -168,7 +168,7 @@ The developers aimed to set up a CI workflow that would check various aspects of
 <li><strong>Deploy Docs</strong>: Are any new documentation additions compatible with installed software for use by the site engine?</li>
 </ol>
 <h2 id="best-practices">Best Practices</h2>
-<p>To ensure code that is recorded on the remote repository maintains functionality, users who incorporate a new feature implementation or alter the code in any way, are encouraged to run the tests that the workflow runs locally, before pushing code.</p>
+<p>To ensure code that is recorded on the remote repository maintains functionality, users who incorporate a new feature implementation or alter the code in any way are encouraged to run the tests that the workflow runs <em>locally</em>, before pushing code.</p>
 <p>Run the following checks prior to pushing code:</p>
 <pre><code>cargo fmt --all
 cargo clippy--workspace --all-targets --all-features -- -D warnings

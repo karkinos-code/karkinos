@@ -220,10 +220,10 @@ y^{n+1} &amp;= y^{n} + \frac{\Delta t}{6}\left( k_1 + 2k_2 + 2k_3 + k_4 \right)
 <h1 id="lorentz-type-integration-schemes">Lorentz-Type Integration Schemes</h1>
 <p><strong>Boris Method</strong></p>
 <p>The Boris algorithm is a numerical integration scheme that advances charged particles in electric and magnetic fields under the Lorentz force, introduced by Jay Boris in 1970 <sup id="fnref:boris1970relativistic"><a class="footnote-ref" href="#fn:boris1970relativistic">1</a></sup>. This algorithm is central in time and second-order in space, utilizing a leapfrog structure.</p>
-<p>Generally, the Boris algorithm applies a full electric acceleration in two half steps with a magnetic roation applied in between.
+<p>Generally, the Boris algorithm applies a full electric acceleration in two half steps with a magnetic rotation applied in between.
 Starting off, the algorithm drifts the particles by a half step in time,</p>
 <div class="arithmatex">\[
-x^{1/2} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
+x^{n+(1/2)} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
 \]</div>
 <p>to then obtain the electric and magnetic fields acting on the particles at that point in time.</p>
 <p>A half electric kick, or a half velocity update from the electric field, is computed as,</p>
@@ -242,7 +242,7 @@ x^{1/2} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
 <div class="arithmatex">\[
 \begin{aligned}
     \mathbf{u^\prime} &amp;= \mathbf{u}^- + \mathbf{u}^- \times \mathbf{t} \\
-    \mathbf{u^+} &amp;= \mathbf{u}^- + \mathbf{u^\prime} \times s
+    \mathbf{u^+} &amp;= \mathbf{u}^- + \mathbf{u^\prime} \times \mathbf{s}
 \end{aligned}
 \]</div>
 <p>The second electric kick is finally applied to fully update velocity,</p>
@@ -251,7 +251,7 @@ x^{1/2} = x^n + \frac{\Delta t}{2} \mathbf{u}^n / \gamma^n
 \]</div>
 <p>And we complete the full position update with a drift from this second kick.</p>
 <div class="arithmatex">\[
-x^{n+1} = x^{1/2} + \frac{\Delta t}{2} \mathbf{u}^{n+1} / \gamma^{n+1}
+x^{n+1} = x^{n+(1/2)} + \frac{\Delta t}{2} \mathbf{u}^{n+1} / \gamma^{n+1}
 \]</div>
 <hr />
 <h1 id="implicit-explicit-integration-schemes">Implicit-Explicit Integration Schemes</h1>
@@ -263,7 +263,7 @@ Current implementations only provide a first order ETD scheme.</p>
 <p>Note that the following descriptions of the ETD method is derived from the lecture notes of a numerical methods course at the University of Muenster<sup id="fnref:gurevich2016exponential"><a class="footnote-ref" href="#fn:gurevich2016exponential">2</a></sup>.</p>
 <p>This methodology separates a nonlinear evolution equation into a linear, <span class="arithmatex">\(\mathcal{L}\)</span>, and nonlinear, <span class="arithmatex">\(\mathcal{N}(y)\)</span>, component:</p>
 <div class="arithmatex">\[
-y_t = \mathcal{L}y + \mathcal{N}(y)
+\partial_t y = \mathcal{L}y + \mathcal{N}(y)
 \]</div>
 <p>For simplicity, the linear operator, <span class="arithmatex">\(\mathcal{L}\)</span>, will be rewritten as the scalar, <span class="arithmatex">\(q\)</span>.
 An integrating factor of <span class="arithmatex">\(e^{-qt}\)</span> is multiplied to both sides of the system and the full equation is integrated over a single time step, <span class="arithmatex">\(\Delta t\)</span>.
@@ -271,7 +271,7 @@ The exact relation,</p>
 <div class="arithmatex">\[
 \begin{aligned}
     \left( y(t^{n+1})e^{-q\Delta t} - y(t^n)\right) e^{-qt^n} &amp;= \int_{t^n}^{t^n + \Delta t} e^{-qt} \mathcal{N}(y,t) dt \\
-    y^{n+1} &amp;= y^n e^{q\Delta t} + e^{q\Delta t} \int_0^h e^{-q\tau} \mathcal{N}(y(x,t^n + \tau), t^n + \tau) d\tau 
+    y^{n+1} &amp;= y^n e^{q\Delta t} + e^{q\Delta t} \int_0^{\Delta t} e^{-q\tau} \mathcal{N}(y(x,t^n + \tau), t^n + \tau) d\tau 
 \end{aligned}
 \]</div>
 <p>arises and is the main subject of approximation--which leads to the various orders of accuracies of the various ETD schemes.</p>
