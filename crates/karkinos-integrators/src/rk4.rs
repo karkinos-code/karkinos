@@ -1,6 +1,6 @@
 //! Fourth Order Runge-Kutta: y^{n+1} = y^n + (dt / 6) * (k1 + 2*k2 + 2*k3 + k4)
 // Parallelization
-use rayon::prelude::*;
+//use rayon::prelude::*;
 
 use karkinos_core::context::StepContext;
 use karkinos_core::ensemble::{ParticleDataMut, ParticleSet};
