@@ -10,7 +10,7 @@ Karkinos (Καρκινος), also known as Cancer or Carcinus, was a giant crab 
 The development of this code base began in the "Methods and Practice of Scientific Computing" course at the University of Michigan (NERS 570) in the Fall 2026 semester, under the instruction of Prof. Brendan Kochunas, Department of Nuclear Engineering and Radiological Sciences.
 
 Karkinos is written in [Rust](https://rust-lang.org/), a memory-efficient low-level programming language that blends in the ergonomics of high-level programming.
-The goal of this code base is to develop a new particle-tracking code that takes advantage of Rust's memory-efficiency and built-in tooling for easy development, installation, and use.
+The goal is to develop a new particle-tracking code base that takes advantage of Rust's memory-efficiency and built-in tooling for easy development, installation, and use.
 Currently, the code features a simple analytic wakefield but future feature implementations can extend to self-consistent wake solver and radiation calculations.
 
 ## The Developers

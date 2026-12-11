@@ -14,7 +14,7 @@ The developers aimed to set up a CI workflow that would check various aspects of
 5. **Deploy Docs**: Are any new documentation additions compatible with installed software for use by the site engine?
 
 ## Best Practices
-To ensure code that is recorded on the remote repository maintains functionality, users who incorporate a new feature implementation or alter the code in any way, are encouraged to run the tests that the workflow runs locally, before pushing code.
+To ensure code that is recorded on the remote repository maintains functionality, users who incorporate a new feature implementation or alter the code in any way are encouraged to run the tests that the workflow runs *locally*, before pushing code.
 
 Run the following checks prior to pushing code:
 
