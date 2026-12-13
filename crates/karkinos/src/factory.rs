@@ -101,7 +101,7 @@ impl LinearBubbleDemo {
 
         let n = particles.len();
         let system = Box::new(LorentzSystem::new(-1.0, n));
-        let integrator = Box::new(RK4::new(n));
+        let integrator = Box::new(Boris::new(n));
         let species = Species::new("electrons", -1.0, particles, system);
         let output = Scheduled::new(
             Box::new(ParticleCsv::new(self.output_dir.clone())?),
