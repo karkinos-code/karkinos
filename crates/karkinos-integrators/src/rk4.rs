@@ -63,7 +63,10 @@ impl Integrator for RK4 {
         self.state_star.copy_from(particles);
 
         // Build `StepContext` at t + alpha[k] * dt
-        let ctx_at = |k: usize| StepContext { t: ctx.t + ALPHA[k] * dt, ..ctx };
+        let ctx_at = |k: usize| StepContext {
+            t: ctx.t + ALPHA[k] * dt,
+            ..ctx
+        };
 
         // Stage 1: state_star = particles
         system.rhs(ctx_at(0), particles, &mut self.rhs);
@@ -79,7 +82,10 @@ impl Integrator for RK4 {
                 intermediate_add_scaled(&mut self.state_star, particles, ALPHA[k] * dt, &self.rhs);
             }
 
-            let ctx_star = StepContext { t: ctx.t + ALPHA[k] * dt, ..ctx };
+            let ctx_star = StepContext {
+                t: ctx.t + ALPHA[k] * dt,
+                ..ctx
+            };
             system.rhs(ctx_star, &self.state_star, &mut self.rhs);
 
             // Update term for quantity: dq = dq + beta[k] * dt * rhs
@@ -101,7 +107,15 @@ fn fields(p: &ParticleSet) -> [&[f64]; 6] {
 }
 
 fn fields_mut(p: &mut ParticleSet) -> [&mut [f64]; 6] {
-    let ParticleDataMut { x, y, z, ux, uy, uz, .. } = p.data_mut();
+    let ParticleDataMut {
+        x,
+        y,
+        z,
+        ux,
+        uy,
+        uz,
+        ..
+    } = p.data_mut();
     [x, y, z, ux, uy, uz]
 }
 
@@ -133,7 +147,7 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
         (uy, k.uy()),
         (uz, k.uz()),
     ];
-   
+
     // Addition of serialization improvement ==================
     // Tell compiler every fed in array has the same length
     for (out_field, k_field) in pairs {
