@@ -7,8 +7,8 @@ use karkinos_beam::recorder::ParticleCsv;
 use karkinos_beam::system::LorentzSystem;
 
 use karkinos_integrators::boris::Boris;
-use karkinos_integrators::euler::Euler;
-use karkinos_integrators::rk4::RK4;
+//use karkinos_integrators::euler::Euler;
+//use karkinos_integrators::rk4::RK4;
 use karkinos_medium::analytic::LinearBubble;
 use karkinos_sim::builder::SimulationBuilder;
 use karkinos_sim::error::SimError;
