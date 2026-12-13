@@ -8,7 +8,7 @@ use karkinos_beam::system::LorentzSystem;
 
 use karkinos_integrators::boris::Boris;
 use karkinos_integrators::euler::Euler;
-//use karkinos_integrators::rk4::RK4;
+use karkinos_integrators::rk4::RK4;
 use karkinos_medium::analytic::LinearBubble;
 use karkinos_sim::builder::SimulationBuilder;
 use karkinos_sim::error::SimError;
@@ -71,7 +71,7 @@ impl Default for LinearBubbleDemo {
             dt: 2.0,
             t_end: 1000.0,
             output_dir: PathBuf::from("out"),
-            output_every: usize::MAX,//10,
+            output_every: usize::MAX, //10,
         }
     }
 }
@@ -101,7 +101,7 @@ impl LinearBubbleDemo {
 
         let n = particles.len();
         let system = Box::new(LorentzSystem::new(-1.0, n));
-        let integrator = Box::new(Boris::new(n));
+        let integrator = Box::new(RK4::new(n));
         let species = Species::new("electrons", -1.0, particles, system);
         let output = Scheduled::new(
             Box::new(ParticleCsv::new(self.output_dir.clone())?),
