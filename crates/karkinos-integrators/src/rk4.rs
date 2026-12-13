@@ -54,11 +54,6 @@ impl Integrator for RK4 {
         dt: f64,
     ) {
         let n = particles.len();
-        //let mut state_star = particles.clone(); // Intermediate state
-        //let mut rhs = ParticleSet::zeros(n); // Intermediate functions (e.g. f) filled by
-       // system.rhs
-        //let mut dq = ParticleSet::zeros(n); // Accumulation of update step to state
-
         // Reuse buffers in new();
         if self.rhs.len() != n {
             *self = RK4::new(n);
@@ -79,19 +74,6 @@ impl Integrator for RK4 {
 
         // RK4 implementation, stages 1-4
         for k in 0..4 {
-            //state_star.copy_from(particles);
-            //add_scaled(&mut state_star, ALPHA[k] * dt, &rhs);
-
-            // Compute rhs at the intermediate state/time
-            //let ctx_star = StepContext {
-            //    t: ctx.t + ALPHA[k] * dt,
-            //    ..ctx
-            //};
-            //system.rhs(ctx_star, &state_star, &mut rhs);
-
-            // Update term for quantity: dq = dq + (beta[k] * rhs * dt)
-            //add_scaled(&mut dq, BETA[k] * dt, &rhs);
-       
             // Stage 2-4: state_star = state + (alpha[k] * dt)
             if k > 0 {
                 intermediate_add_scaled(&mut self.state_star, particles, ALPHA[k] * dt, &self.rhs);
@@ -130,15 +112,6 @@ fn intermediate_add_scaled(out: &mut ParticleSet, y: &ParticleSet, a: f64, k: &P
             *o = yv + a * kv;
         }
     }
-    //let out_f = fields_mut(out);
-    //let y_f = fields(y);
-    //let k_f = fields(k);
-    //for f in 0..6 {
-    //    for i in 0..out_f[f].len() {
-    //        out_f[f][i] = y_f[f][i] + a * k_f[f][i];
-    //    }
-    //}
-
 }
 
 // Update for field: out = out + a * k
@@ -161,12 +134,6 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
         (uz, k.uz()),
     ];
    
-    //for (out_field, k_field) in pairs {
-    //    for i in 0..out_field.len() {
-    //        out_field[i] += a * k_field[i];
-    //    }
-    //}
-
     // Addition of serialization improvement ==================
     // Tell compiler every fed in array has the same length
     for (out_field,k_field) in pairs {
@@ -174,13 +141,6 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
             *o += a * k;
         }
     }
-
-    //for (out_field, k_field) in pairs {
-    //    out_field.par_iter_mut().zip(k_field.par_iter()).for_each(|(o, k)| *o += a * k);
-        //for i in 0..out_field.len() {
-        //    out_field[i] += a * k_field[i];
-        //}
-    //}
 }
 
 /// Unit test: convergence test to ensure order of accuracy.
