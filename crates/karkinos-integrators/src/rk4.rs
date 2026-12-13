@@ -136,7 +136,7 @@ fn add_scaled(out: &mut ParticleSet, a: f64, k: &ParticleSet) {
    
     // Addition of serialization improvement ==================
     // Tell compiler every fed in array has the same length
-    for (out_field,k_field) in pairs {
+    for (out_field, k_field) in pairs {
         for (o, k) in out_field.iter_mut().zip(k_field.iter()) {
             *o += a * k;
         }
