@@ -19,3 +19,4 @@ site/
 # Simulation output
 *.h5
 *.png
+*.csv
