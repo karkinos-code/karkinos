@@ -20,3 +20,6 @@ site/
 *.h5
 *.png
 *.csv
+
+# Samply output
+*.json.gz
